@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReWear - Winter clothes for everyone</title>
+  <meta name="description" content="Donate or exchange warm winter clothing in India.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="nav">
+    <button class="brand" data-page="home" aria-label="ReWear home">
+      <span class="brand-mark">R</span><span>ReWear</span>
+    </button>
+    <nav>
+      <button class="nav-link" data-page="browse">Find clothes</button>
+      <button class="nav-link nav-primary" data-page="add">Donate / Exchange</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="home" class="page active">
+      <div class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">WARMTH SHOULD BE SHARED</span>
+          <h1>Give warm clothes a <em>second winter.</em></h1>
+          <p>Connects families and neighbours across India to donate or exchange unused winter wear.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" data-page="add">Donate / Exchange</button>
+            <button class="btn btn-secondary" data-page="browse">Find clothes</button>
+          </div>
+        </div>
+        <div class="hero-art" aria-label="Winter clothing illustration">
+          <div class="sun"></div>
+          <div class="mountains"></div>
+          <div class="sweater">❄</div>
+        </div>
+      </div>
+      <div class="mission">
+        <div><strong>01</strong><h3>Share locally</h3><p>Post a coat, sweater or blanket from your neighbourhood.</p></div>
+        <div><strong>02</strong><h3>Find a match</h3><p>Filter by city, size and whether it is free or exchange.</p></div>
+        <div><strong>03</strong><h3>Stay warm</h3><p>Claim an item and connect directly with the donor.</p></div>
+      </div>
+    </section>
+
+    <section id="browse" class="page">
+      <div class="page-heading">
+        <div><span class="eyebrow">COMMUNITY CLOSET</span><h1>Find warm clothes</h1></div>
+        <button class="btn btn-primary" data-page="add">+ Add item</button>
+      </div>
+      <div class="filters">
+        <input id="filterCity" type="text" placeholder="City">
+        <select id="filterCategory"><option value="">All categories</option><option>jacket</option><option>sweater</option><option>blanket</option><option>shawl</option><option>gloves</option><option>other</option></select>
+        <select id="filterSize"><option value="">All sizes</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>Kids</option><option>Free</option></select>
+        <select id="filterMode"><option value="">Donate or exchange</option><option value="donate">Donate</option><option value="exchange">Exchange</option></select>
+        <label class="toggle"><input id="availableOnly" type="checkbox" checked><span></span> Available only</label>
+      </div>
+      <div id="loading" class="loading hidden"><span></span> Loading items...</div>
+      <div id="itemGrid" class="item-grid"></div>
+    </section>
+
+    <section id="add" class="page">
+      <div class="form-layout">
+        <div class="form-heading"><span class="eyebrow">GIVE IT A NEW STORY</span><h1>Add an item</h1><p>A clear photo and honest details help someone find the right fit.</p></div>
+        <form id="itemForm" class="item-form">
+          <div class="photo-picker" id="photoPicker">
+            <input id="photo" type="file" accept="image/*">
+            <img id="photoPreview" alt="Selected item preview">
+            <div id="photoPrompt"><span>+</span><strong>Add a photo</strong><small>PNG or JPG</small></div>
+          </div>
+          <div class="field"><label for="title">Item name *</label><input id="title" required maxlength="80" placeholder="Warm navy winter jacket"></div>
+          <div class="field-row">
+            <div class="field"><label for="category">Category *</label><select id="category" required><option value="">Choose</option><option>jacket</option><option>sweater</option><option>blanket</option><option>shawl</option><option>gloves</option><option>other</option></select></div>
+            <div class="field"><label for="size">Size *</label><select id="size" required><option value="">Choose</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>Kids</option><option>Free</option></select></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="city">City *</label><input id="city" required maxlength="50" placeholder="Pune"></div>
+            <div class="field"><label for="mode">Offer *</label><select id="mode" required><option value="donate">Donate</option><option value="exchange">Exchange</option></select></div>
+          </div>
+          <div class="field" id="wantedField" hidden><label for="wantedInReturn">Wanted in return</label><input id="wantedInReturn" maxlength="100" placeholder="A warm sweater or shawl"></div>
+          <div class="field"><label for="description">Description</label><textarea id="description" maxlength="500" placeholder="Condition, warmth, age, and useful details"></textarea></div>
+          <details class="profile-details"><summary>Your contact details</summary><div class="field-row">
+            <div class="field"><label for="contactName">Name *</label><input id="contactName" required maxlength="60"></div>
+            <div class="field"><label for="contact">Phone / email *</label><input id="contact" required maxlength="100"></div>
+          </div></details>
+          <button id="submitItem" class="btn btn-primary btn-full" type="submit">Post item</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>Built on AWS: Lambda, API Gateway, DynamoDB, S3, Amplify</footer>
+
+  <div id="claimModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="claimTitle">
+    <div class="modal-card">
+      <button class="modal-close" id="closeModal" aria-label="Close">&times;</button>
+      <div id="claimFormView">
+        <span class="eyebrow">CLAIM THIS ITEM</span><h2 id="claimTitle">Interested in this?</h2>
+        <p>Share your details with the donor.</p>
+        <form id="claimForm">
+          <input type="hidden" id="claimItemId">
+          <div class="field"><label for="claimerName">Your name *</label><input id="claimerName" required maxlength="60"></div>
+          <div class="field"><label for="claimerContact">Phone / email *</label><input id="claimerContact" required maxlength="100"></div>
+          <button id="submitClaim" class="btn btn-primary btn-full" type="submit">Claim item</button>
+        </form>
+      </div>
+      <div id="claimSuccess" class="claim-success" hidden>
+        <div class="success-icon">✓</div><h2>Item claimed</h2><p>Contact the donor:</p>
+        <strong id="donorName"></strong><a id="donorContact" href="#"></a>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+

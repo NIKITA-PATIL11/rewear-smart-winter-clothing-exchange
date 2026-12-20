@@ -1,0 +1,114 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: ReWear - winter clothing exchange platform
+
+Globals:
+  Function:
+    Runtime: nodejs20.x
+    Timeout: 15
+    MemorySize: 256
+
+Resources:
+  ReWearApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: $default
+      CorsConfiguration:
+        AllowOrigins:
+          - "*"
+        AllowHeaders:
+          - Content-Type
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+
+  ReWearFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/
+      Handler: src/handlers.handler
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref ReWearItems
+          BUCKET_NAME: !Ref ReWearPhotos
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ReWearItems
+        - S3CrudPolicy:
+            BucketName: !Ref ReWearPhotos
+      Events:
+        UploadUrl:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ReWearApi
+            Path: /upload-url
+            Method: POST
+        CreateItem:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ReWearApi
+            Path: /items
+            Method: POST
+        ListItems:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ReWearApi
+            Path: /items
+            Method: GET
+        ClaimItem:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ReWearApi
+            Path: /items/{id}/claim
+            Method: POST
+
+  ReWearItems:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: ReWearItems
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+
+  ReWearPhotos:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false
+        BlockPublicPolicy: false
+        IgnorePublicAcls: false
+        RestrictPublicBuckets: false
+      CorsConfiguration:
+        CorsRules:
+          - AllowedHeaders: ["*"]
+            AllowedMethods: [PUT, GET, HEAD]
+            AllowedOrigins: ["*"]
+            ExposedHeaders: [ETag]
+
+  ReWearPhotosPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref ReWearPhotos
+      PolicyDocument:
+        Statement:
+          - Sid: PublicReadForUploadedPhotos
+            Effect: Allow
+            Principal: "*"
+            Action: s3:GetObject
+            Resource: !Sub "${ReWearPhotos.Arn}/items/*"
+
+Outputs:
+  ApiUrl:
+    Description: HTTP API base URL
+    Value: !Sub "https://${ReWearApi}.execute-api.${AWS::Region}.amazonaws.com"
+  BucketName:
+    Description: Uploaded photos bucket
+    Value: !Ref ReWearPhotos
+  TableName:
+    Description: DynamoDB items table
+    Value: !Ref ReWearItems
